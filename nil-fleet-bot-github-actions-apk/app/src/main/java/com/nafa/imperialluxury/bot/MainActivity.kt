@@ -10,7 +10,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -19,19 +21,40 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var root: FrameLayout
+    private var selected = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestNotificationPermissionIfNeeded()
         root = FrameLayout(this)
-        setContentView(root)
+        val bar = LinearLayout(this)
+        for (i in 0..1) {
+            val button = Button(this)
+            button.text = "Akun ${i + 1}"
+            button.setOnClickListener {
+                if (i == 1 && !BotHost.dualSupported()) {
+                    Toast.makeText(this, "Update Android System WebView dulu", Toast.LENGTH_LONG).show()
+                } else {
+                    selected = i
+                    BotHost.show(i)
+                    title = "Akun ${i + 1}"
+                    Toast.makeText(this, "Akun ${i + 1}", Toast.LENGTH_SHORT).show()
+                }
+            }
+            bar.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val screen = LinearLayout(this)
+        screen.orientation = LinearLayout.VERTICAL
+        screen.addView(bar)
+        screen.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(screen)
         startKeepAliveService()
     }
 
     override fun onStart() {
         super.onStart()
         // WebView dipinjamkan ke Activity selama tampil di layar.
-        BotHost.attachToActivity(this, root)
+        BotHost.attachToActivity(this, root, selected)
     }
 
     override fun onResume() {
